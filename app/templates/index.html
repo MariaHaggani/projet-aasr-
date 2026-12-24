@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDS Multi-Classes — CIC-IDS2017</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* En-tête clair et professionnel */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 24px;
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: #0f172a;
+    }
+    .header p {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 22px auto 48px;
+      padding: 0 18px;
+    }
+
+    /* Onglets simples */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 18px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Layout principal */
+    .workspace {
+      max-width: 840px;
+      margin: 0 auto;
+    }
+    .workspace.has-results {
+      max-width: 100%;
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .workspace.has-results { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 1.12rem;
+      color: #0f172a;
+    }
+    .sub {
+      margin: 0 0 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    /* Barre d'exemples rapides */
+    .toolbar {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .toolbar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .toolbar-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      background: var(--surface);
+      color: #334155;
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--primary); }
+    .chip.selected {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Groupes de champs simples */
+    fieldset {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px 14px;
+      margin: 0 0 14px;
+      background: #ffffff;
+    }
+    legend {
+      padding: 0 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .fields-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 620px) {
+      .fields-grid { grid-template-columns: 1fr; }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .field small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+    .field input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 11px 22px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: var(--surface-soft); }
+
+    /* Carte résultats à droite */
+    .sticky-col {
+      position: sticky;
+      top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .verdict {
+      border-radius: 11px;
+      padding: 16px;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      margin-bottom: 14px;
+    }
+    .verdict.ok {
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+      color: var(--ok);
+    }
+    .verdict.atk {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+    .verdict-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .verdict-label {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin: 4px 0;
+    }
+    .verdict-conf {
+      font-size: 0.86rem;
+      color: #334155;
+    }
+
+    .model-pick {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+    }
+    select, input[type="file"] {
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    /* Tableau comparatif 4 algos */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-top: 8px;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--surface-soft);
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .pill-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-border); }
+    .pill-atk { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div>
+        <h1>Interface de Test — Détection d'Intrusions Réseau (IDS)</h1>
+        <p>Projet ML Sécurité des Réseaux · Jeu de données CIC-IDS2017</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('single', this)">1. Tester un flux (formulaire simple)</button>
+      <button class="tab-btn" onclick="showTab('batch', this)">2. Tester un fichier CSV</button>
+      <button class="tab-btn" onclick="showTab('metrics', this)">3. Comparaison des 4 algorithmes</button>
+    </div>
+
+    <!-- ONGLET 1 -->
+    <section id="tab-single" class="panel active">
+      <div id="workspaceGrid" class="workspace">
+        <!-- Colonne Formulaire -->
+        <div class="card">
+          <h2>Saisir les caractéristiques d'un flux réseau</h2>
+          <p class="sub">Remplissez les cases ci-dessous ou cliquez sur un type de trafic réel pour pré-remplir automatiquement le formulaire.</p>
+
+          <div class="toolbar">
+            <div class="toolbar-top">
+              <span class="toolbar-title">Pré-remplir avec un vrai flux du jeu de test :</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:0.78rem;" onclick="fillMedians()">Valeurs par défaut</button>
+                <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:0.78rem;" onclick="clearForm()">Mettre à 0</button>
+              </div>
+            </div>
+            <div class="preset-row">
+              {% for fam, vals in presets.items() %}
+              <button type="button" class="chip" onclick="applyPreset('{{ fam }}', this)">{{ fam }}</button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <form id="singleForm" onsubmit="submitSingle(event)">
+            {% for group in grouped_features %}
+            <fieldset>
+              <legend>{{ group.title }}</legend>
+              <div class="fields-grid">
+                {% for item in group.fields %}
+                <div class="field">
+                  <label>{{ item.name }}</label>
+                  <small>{{ item.desc }}</small>
+                  <input
+                    type="number"
+                    step="any"
+                    data-feature="{{ item.name }}"
+                    value="{{ medians.get(item.name, 0) }}"
+                    required
+                  />
+                </div>
+                {% endfor %}
+              </div>
+            </fieldset>
+            {% endfor %}
+
+            <div class="btn-row">
+              <button type="submit" class="btn-primary">Analyser ce flux</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Colonne Résultats (masquée jusqu'au clic sur "Analyser ce flux") -->
+        <div id="resultsColumn" class="sticky-col" style="display:none;">
+          <div class="card">
+            <div class="model-pick">
+              <strong style="font-size:1rem;">Résultat détaillé</strong>
+              <select id="primaryModel" onchange="renderResults()">
+                {% for m in model_names %}
+                <option value="{{ m }}">{{ m }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div id="verdictBox" class="verdict">
+              <div id="verdictKicker" class="verdict-kicker">EN ATTENTE</div>
+              <div id="verdictLabel" class="verdict-label">—</div>
+              <div id="verdictConf" class="verdict-conf">Cliquez sur « Analyser ce flux »</div>
+            </div>
+
+            <div style="font-size:0.85rem; font-weight:700; color:#334155; margin:4px 0 6px;">
+              Comparaison des 4 algorithmes sur ce flux :
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Algorithme</th>
+                  <th>Classe prédite</th>
+                  <th>Confiance</th>
+                </tr>
+              </thead>
+              <tbody id="compareBody">
+                <tr><td colspan="3" style="color:var(--muted);">En attente d'analyse...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 2 : CSV -->
+    <section id="tab-batch" class="panel">
+      <div class="card">
+        <h2>Tester un lot de flux depuis un fichier CSV</h2>
+        <p class="sub">
+          Importez un des fichiers de <code>MachineLearningCVE/</code> ou téléchargez
+          <a href="/demo_csv">sample_test_flows.csv (70 flux réels de test)</a>
+          (jusqu'à 5 000 lignes analysées).
+        </p>
+        <form id="csvForm" onsubmit="submitCsv(event)" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <select id="csvModel" name="model_name">
+            {% for m in model_names %}
+            <option value="{{ m }}">{{ m }}</option>
+            {% endfor %}
+          </select>
+          <input type="file" id="csvFile" accept=".csv" required />
+          <button type="submit" class="btn-primary">Analyser le CSV</button>
+        </form>
+        <div id="csvOutput" style="margin-top:16px;"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 3 : METRIQUES -->
+    <section id="tab-metrics" class="panel">
+      <div class="card">
+        <h2>Performances mesurées sur le jeu de test CIC-IDS2017</h2>
+        {% if benchmark %}
+        <p class="sub">Meilleur modèle retenu : <strong>{{ best_model }}</strong></p>
+        <table>
+          <thead>
+            <tr>
+              <th>Modèle</th>
+              <th>Accuracy</th>
+              <th>Precision</th>
+              <th>Recall</th>
+              <th>F1-macro</th>
+              <th>PR-AUC macro</th>
+              <th>FPR BENIGN</th>
+              <th>Latence (µs / flux)</th>
+              <th>Débit (flux/s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in benchmark %}
+            <tr>
+              <td><strong>{{ row['Modèle'] }}</strong></td>
+              <td>{{ "%.4f"|format(row['Accuracy']) }}</td>
+              <td>{{ "%.4f"|format(row['Precision_macro']) }}</td>
+              <td>{{ "%.4f"|format(row['Recall_macro']) }}</td>
+              <td>{{ "%.4f"|format(row['F1_macro']) }}</td>
+              <td>{{ "%.4f"|format(row['PR_AUC_macro']) }}</td>
+              <td>{{ "%.3f"|format(row['FPR_benign_%']) }} %</td>
+              <td>{{ "%.2f"|format(row['Latence_us_flux']) }} µs</td>
+              <td>{{ row['Debit_flux_s'] }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const MEDIANS = {{ medians | tojson }};
+    const PRESETS = {{ presets | tojson }};
+    const CLASS_NAMES = {{ class_names | tojson }};
+    let cachedPredictions = null;
+
+    function showTab(name, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function getFieldInput(fname) {
+      return document.querySelector(`input[data-feature="${CSS.escape(fname)}"]`);
+    }
+
+    function hideResults() {
+      document.getElementById('resultsColumn').style.display = 'none';
+      document.getElementById('workspaceGrid').classList.remove('has-results');
+    }
+
+    function fillMedians() {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+      for (const [fname, val] of Object.entries(MEDIANS)) {
+        const el = getFieldInput(fname);
+        if (el) el.value = val;
+      }
+      hideResults();
+    }
+
+    function clearForm() {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+      document.querySelectorAll('#singleForm input[data-feature]').forEach(el => { el.value = 0; });
+      hideResults();
+    }
+
+    function applyPreset(family, btn) {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+      if (btn) btn.classList.add('selected');
+      const data = PRESETS[family];
+      if (!data) return;
+      for (const [fname, val] of Object.entries(data)) {
+        const el = getFieldInput(fname);
+        if (el) el.value = val;
+      }
+      hideResults();
+    }
+
+    function renderResults() {
+      if (!cachedPredictions) return;
+      const model = document.getElementById('primaryModel').value;
+      const res = cachedPredictions[model];
+      if (!res) return;
+
+      const box = document.getElementById('verdictBox');
+      const kicker = document.getElementById('verdictKicker');
+      const label = document.getElementById('verdictLabel');
+      const confEl = document.getElementById('verdictConf');
+
+      box.classList.remove('ok', 'atk');
+      if (res.is_attack) {
+        box.classList.add('atk');
+        kicker.textContent = 'Alerte Intrusion Détectée';
+      } else {
+        box.classList.add('ok');
+        kicker.textContent = 'Trafic Légitime';
+      }
+      label.textContent = res.label;
+      confEl.textContent = res.confidence !== null
+        ? `Confiance (${model}) : ${res.confidence.toFixed(1)} %`
+        : `Modèle : ${model}`;
+
+      document.getElementById('compareBody').innerHTML = Object.entries(cachedPredictions)
+        .map(([mname, mres]) => {
+          const pcls = mres.is_attack ? 'pill-atk' : 'pill-ok';
+          const ctxt = mres.confidence !== null ? `${mres.confidence.toFixed(1)} %` : '—';
+          return `
+            <tr>
+              <td><strong>${mname}</strong></td>
+              <td><span class="pill ${pcls}">${mres.label}</span></td>
+              <td>${ctxt}</td>
+            </tr>
+          `;
+        }).join('');
+    }
+
+    async function submitSingle(e) {
+      e.preventDefault();
+      const features = {};
+      document.querySelectorAll('#singleForm input[data-feature]').forEach(el => {
+        features[el.dataset.feature] = parseFloat(el.value) || 0;
+      });
+      const resp = await fetch('/api/predict_one', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ features })
+      });
+      const json = await resp.json();
+      cachedPredictions = json.predictions;
+      document.getElementById('workspaceGrid').classList.add('has-results');
+      document.getElementById('resultsColumn').style.display = 'flex';
+      renderResults();
+    }
+
+    async function submitCsv(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('csvFile');
+      if (!fileInput.files.length) return;
+      const fd = new FormData();
+      fd.append('file', fileInput.files[0]);
+      fd.append('model_name', document.getElementById('csvModel').value);
+
+      const out = document.getElementById('csvOutput');
+      out.innerHTML = '<p>Analyse en cours...</p>';
+      const resp = await fetch('/api/predict_csv', { method: 'POST', body: fd });
+      const data = await resp.json();
+      if (data.error) {
+        out.innerHTML = `<p style="color:var(--danger);">${data.error}</p>`;
+        return;
+      }
+
+      const badges = Object.entries(data.distribution).map(([k, v]) => {
+        const cls = k === 'BENIGN' ? 'pill-ok' : 'pill-atk';
+        return `<span class="pill ${cls}">${k} : ${v}</span>`;
+      }).join(' ');
+
+      const rows = data.preview.map(r => {
+        const cls = r.is_attack ? 'pill-atk' : 'pill-ok';
+        return `<tr>
+          <td>${r.row}</td>
+          <td>${r.dest_port}</td>
+          <td>${r.flow_duration}</td>
+          <td><span class="pill ${cls}">${r.prediction}</span></td>
+          <td>${r.actual || '-'}</td>
+        </tr>`;
+      }).join('');
+
+      out.innerHTML = `
+        <p><strong>${data.total_flows}</strong> flux analysés avec <strong>${data.model_used}</strong>.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">${badges}</div>
+        <table>
+          <thead><tr><th>#</th><th>Port Dest</th><th>Durée (µs)</th><th>Prédiction</th><th>Classe réelle</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+  </script>
+</body>
+</html>

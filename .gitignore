@@ -1,0 +1,19 @@
+# Dataset brut CIC-IDS2017 (> 800 Mo : trop lourd pour Git / GitHub)
+MachineLearningCVE/
+*.pcap_ISCX.csv
+
+# Caches et environnements Python / Jupyter
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Caches locaux générés automatiquement par l'application Flask
+app/_models_cache_*.joblib
+
+# Fichiers temporaires Word / OS
+~$*.docx
+.DS_Store
+Thumbs.db
