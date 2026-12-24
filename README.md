@@ -2,7 +2,7 @@
 
 > **Projet de TP — Sujet 1** : Sécurité des Réseaux & Machine Learning  
 > **Binôme :** HAGGANI Maria & KHOUKHA Hechmi  
-> **Encadrante :** Mme CHERIFI Feriel  
+  
 
 ---
 
